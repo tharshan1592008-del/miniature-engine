@@ -1,0 +1,109 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <sstream>
+#include <iomanip>
+
+using namespace std;
+
+// Object-Oriented Design: Class encapsulating Bank Account details and operations
+class BankAccount {
+private:
+    string accountNumber;
+    string accountHolderName;
+    double balance;
+
+public:
+    // Constructor
+    BankAccount(string accNum = "", string name = "", double bal = 0.0) {
+        accountNumber = accNum;
+        accountHolderName = name;
+        balance = bal;
+    }
+
+    // Getters
+    string getAccountNumber() const { return accountNumber; }
+    string getAccountHolderName() const { return accountHolderName; }
+    double getBalance() const { return balance; }
+
+    // Core Banking Operations
+    void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            cout << "\nSuccessfully deposited $" << fixed << setprecision(2) << amount << endl;
+        } else {
+            cout << "\nInvalid deposit amount!" << endl;
+        }
+    }
+
+    bool withdraw(double amount) {
+        if (amount <= 0) {
+            cout << "\nInvalid withdrawal amount!" << endl;
+            return false;
+        }
+        if (amount > balance) {
+            cout << "\nInsufficient balance! Current balance: $" << fixed << setprecision(2) << balance << endl;
+            return false;
+        }
+        balance -= amount;
+        cout << "\nSuccessfully withdrew $" << fixed << setprecision(2) << amount << endl;
+        return true;
+    }
+
+    void displayAccountDetails() const {
+        cout << left << setw(15) << accountNumber 
+             << setw(25) << accountHolderName 
+             << "$" << fixed << setprecision(2) << balance << endl;
+    }
+
+    // Helper to format string for file storage
+    string toFileString() const {
+        return accountNumber + "," + accountHolderName + "," + to_string(balance);
+    }
+};
+
+// File handling and helper functions
+const string FILE_NAME = "bank_records.txt";
+
+void clearScreen();
+void createAccount();
+void performDeposit();
+void performWithdrawal();
+void checkBalance();
+void displayAllAccounts();
+vector<BankAccount> loadAllAccounts();
+void saveAllAccounts(const vector<BankAccount>& accounts);
+
+int main() {
+    int choice;
+
+    while (true) {
+        clearScreen();
+        cout << "=========================================\n";
+        cout << "        BANK MANAGEMENT SYSTEM           \n";
+        cout << "=========================================\n";
+        cout << " 1. Create New Account\n";
+        cout << " 2. Deposit Money\n";
+        cout << " 3. Withdraw Money\n";
+        cout << " 4. Balance Inquiry\n";
+        cout << " 5. Display All Accounts (Admin)\n";
+        cout << " 6. Exit\n";
+        cout << "=========================================\n";
+        cout << "Enter your choice (1-6): ";
+
+        if (!(cin >> choice)) {
+            cout << "Invalid input! Please enter a number.\n";
+            cin.clear();
+            cin.ignore(10000, '\n');
+            continue;
+        }
+        cin.ignore(); // Clear buffer
+
+        switch (choice) {
+            case 1: createAccount(); break;
+            case 2: performDeposit(); break;
+            case 3: performWithdrawal(); break;
+            case 4: checkBalance(); break;
+            case 5: displayAllAccounts(); break;
+            case
