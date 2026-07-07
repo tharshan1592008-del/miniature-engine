@@ -1,0 +1,263 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <sstream>
+#include <iomanip>
+
+using namespace std;
+
+// Structure to hold student data
+struct Student {
+    string rollNo;
+    string name;
+    string course;
+    string age;
+};
+
+// Function declarations
+void addStudent();
+void displayAllStudents();
+void updateStudent();
+void deleteStudent();
+void clearScreen();
+
+const string FILE_NAME = "students.txt";
+
+int main() {
+    int choice;
+    
+    while (true) {
+        clearScreen();
+        cout << "=========================================\n";
+        cout << "       STUDENT MANAGEMENT SYSTEM         \n";
+        cout << "=========================================\n";
+        cout << " 1. Add New Student\n";
+        cout << " 2. Display All Students\n";
+        cout << " 3. Update Student Record\n";
+        cout << " 4. Delete Student Record\n";
+        cout << " 5. Exit\n";
+        cout << "=========================================\n";
+        cout << "Enter your choice (1-5): ";
+        
+        if (!(cin >> choice)) {
+            cout << "Invalid input! Please enter a number.\n";
+            cin.clear();
+            cin.ignore(10000, '\n');
+            continue;
+        }
+        
+        cin.ignore(); // Clear newline character from buffer
+
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
+            case 2:
+                displayAllStudents();
+                break;
+            case 3:
+                updateStudent();
+                break;
+            case 4:
+                deleteStudent();
+                break;
+            case 5:
+                cout << "\nThank you for using Student Management System. Goodbye!\n";
+                return 0;
+            default:
+                cout << "\nInvalid option! Please choose between 1 and 5.\n";
+        }
+        cout << "\nPress Enter to continue...";
+        cin.get();
+    }
+    return 0;
+}
+
+// 1. ADD STUDENT RECORD
+void addStudent() {
+    clearScreen();
+    ofstream file(FILE_NAME, ios::app);
+    if (!file) {
+        cout << "Error opening file for writing!\n";
+        return;
+    }
+
+    Student s;
+    cout << "--- Add New Student ---\n";
+    cout << "Enter Roll Number: ";
+    getline(cin, s.rollNo);
+    cout << "Enter Full Name: ";
+    getline(cin, s.name);
+    cout << "Enter Course: ";
+    getline(cin, s.course);
+    cout << "Enter Age: ";
+    getline(cin, s.age);
+
+    // Save record with comma separator
+    file << s.rollNo << "," << s.name << "," << s.course << "," << s.age << "\n";
+    file.close();
+
+    cout << "\nStudent record added successfully!\n";
+}
+
+// 2. DISPLAY ALL STUDENT RECORDS
+void displayAllStudents() {
+    clearScreen();
+    ifstream file(FILE_NAME);
+    if (!file) {
+        cout << "No student records found. Add a record first!\n";
+        return;
+    }
+
+    string line;
+    cout << "-----------------------------------------------------------------\n";
+    cout << left << setw(12) << "Roll No" 
+         << setw(20) << "Name" 
+         << setw(20) << "Course" 
+         << setw(8) << "Age" << endl;
+    cout << "-----------------------------------------------------------------\n";
+
+    bool recordsFound = false;
+    while (getline(file, line)) {
+        if (line.empty()) continue;
+        stringstream ss(line);
+        Student s;
+        
+        getline(ss, s.rollNo, ',');
+        getline(ss, s.name, ',');
+        getline(ss, s.course, ',');
+        getline(ss, s.age, ',');
+
+        cout << left << setw(12) << s.rollNo 
+             << setw(20) << s.name 
+             << setw(20) << s.course 
+             << setw(8) << s.age << endl;
+        recordsFound = true;
+    }
+    
+    if (!recordsFound) {
+        cout << "No records available.\n";
+    }
+    cout << "-----------------------------------------------------------------\n";
+    file.close();
+}
+
+// 3. UPDATE STUDENT RECORD
+void updateStudent() {
+    clearScreen();
+    ifstream file(FILE_NAME);
+    if (!file) {
+        cout << "No records available to update.\n";
+        return;
+    }
+
+    string targetRoll;
+    cout << "--- Update Student Record ---\n";
+    cout << "Enter Roll Number to update: ";
+    getline(cin, targetRoll);
+
+    vector<Student> students;
+    string line;
+    bool found = false;
+
+    // Read all records and find the match
+    while (getline(file, line)) {
+        if (line.empty()) continue;
+        stringstream ss(line);
+        Student s;
+        
+        getline(ss, s.rollNo, ',');
+        getline(ss, s.name, ',');
+        getline(ss, s.course, ',');
+        getline(ss, s.age, ',');
+
+        if (s.rollNo == targetRoll) {
+            found = true;
+            cout << "\nRecord Found! Enter New Details:\n";
+            cout << "Enter New Name: ";
+            getline(cin, s.name);
+            cout << "Enter New Course: ";
+            getline(cin, s.course);
+            cout << "Enter New Age: ";
+            getline(cin, s.age);
+        }
+        students.push_back(s);
+    }
+    file.close();
+
+    if (!found) {
+        cout << "\nStudent with Roll Number " << targetRoll << " not found.\n";
+        return;
+    }
+
+    // Rewrite the file with the updated details
+    ofstream outFile(FILE_NAME, ios::trunc);
+    for (const auto& s : students) {
+        outFile << s.rollNo << "," << s.name << "," << s.course << "," << s.age << "\n";
+    }
+    outFile.close();
+
+    cout << "\nRecord updated successfully!\n";
+}
+
+// 4. DELETE STUDENT RECORD
+void deleteStudent() {
+    clearScreen();
+    ifstream file(FILE_NAME);
+    if (!file) {
+        cout << "No records available to delete.\n";
+        return;
+    }
+
+    string targetRoll;
+    cout << "--- Delete Student Record ---\n";
+    cout << "Enter Roll Number to delete: ";
+    getline(cin, targetRoll);
+
+    vector<Student> students;
+    string line;
+    bool found = false;
+
+    // Read and filter out the deleted record
+    while (getline(file, line)) {
+        if (line.empty()) continue;
+        stringstream ss(line);
+        Student s;
+        
+        getline(ss, s.rollNo, ',');
+        getline(ss, s.name, ',');
+        getline(ss, s.course, ',');
+        getline(ss, s.age, ',');
+
+        if (s.rollNo == targetRoll) {
+            found = true;
+            continue; // Skip adding to the vector to delete it
+        }
+        students.push_back(s);
+    }
+    file.close();
+
+    if (!found) {
+        cout << "\nStudent with Roll Number " << targetRoll << " not found.\n";
+        return;
+    }
+
+    // Rewrite the file without the deleted record
+    ofstream outFile(FILE_NAME, ios::trunc);
+    for (const auto& s : students) {
+        outFile << s.rollNo << "," << s.name << "," << s.course << "," << s.age << "\n";
+    }
+    outFile.close();
+
+    cout << "\nRecord deleted successfully!\n";
+}
+
+// Helper to clear terminal display cleanly
+void clearScreen() {
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+}
